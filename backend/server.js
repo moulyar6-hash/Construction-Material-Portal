@@ -7,6 +7,7 @@ import materialRoutes from './routes/materialRoutes.js'
 import inquiryRoutes from './routes/inquiryRoutes.js'
 import reviewRoutes from './routes/reviewRoutes.js'
 import adminRoutes from './routes/adminRoutes.js'
+import path from 'path'
 
 dotenv.config()
 
@@ -17,6 +18,7 @@ app.use(cors({
 }))
 
 app.use(express.json())
+app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')))
 app.use('/api/auth', authRoutes)
 app.use('/api/materials', materialRoutes)
 app.use('/api/inquiries', inquiryRoutes)

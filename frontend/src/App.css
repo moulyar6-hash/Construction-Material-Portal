@@ -3,8 +3,8 @@
 
 :root {
   font-family: 'DM Sans', sans-serif;
-  color: #202b26;
-  background: #f5f7f5;
+  color: #172b3f;
+  background: #e9eef2;
   font-synthesis: none;
 }
 
@@ -15,8 +15,8 @@
 body {
   margin: 0;
   min-width: 320px;
+  background: #e9eef2;
 }
-
 button, input, select {
   font: inherit;
 }
@@ -26,19 +26,29 @@ button {
 }
 
 .app-shell {
-  min-height: 100vh;
+  background-image:
+    linear-gradient(
+      rgba(235, 242, 246, 0.42),
+      rgba(235, 242, 246, 0.42)
+    ),
+    url('https://images.unsplash.com/photo-1504307651254-35680f356dfd');
+
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
 }
 
 .sidebar {
   width: 250px;
-  background: #fff;
-  border-right: 1px solid #e8ede9;
+  background: #102b3a;
+  border-right: 1px solid #234354;
   position: fixed;
   inset: 0 auto 0 0;
   padding: 28px 18px;
   display: flex;
   flex-direction: column;
   z-index: 5;
+  color: #ffffff;
 }
 
 .brand {
@@ -49,7 +59,7 @@ button {
 }
 
 .brand-icon {
-  background: #18794e;
+  background: #f28c28;
   color: white;
   width: 43px;
   height: 43px;
@@ -66,7 +76,7 @@ button {
 }
 
 .brand h2 span {
-  color: #188252;
+  color: #ff982e;
 }
 
 .brand p {
@@ -77,11 +87,7 @@ button {
 }
 
 .menu-label {
-  color: #9aa69f;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1.4px;
-  padding: 0 12px 12px;
+  color: #b8c7d1;
 }
 
 .sidebar nav {
@@ -90,22 +96,12 @@ button {
 }
 
 .nav-item {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  width: 100%;
-  border: 0;
-  background: transparent;
-  padding: 13px 12px;
-  border-radius: 9px;
-  color: #64736a;
-  font-size: 13px;
-  text-align: left;
+  color: #e5edf3;
 }
 
 .nav-item:hover, .nav-item.active {
-  background: #eaf5ee;
-  color: #16784b;
+  background: #f28c28;
+  color: #ffffff;
   font-weight: 700;
 }
 
@@ -120,10 +116,20 @@ button {
 }
 
 .help-card {
-  background: #f2f7f3;
-  border-radius: 12px;
-  padding: 17px;
-  margin-bottom: 20px;
+  background: #1d4052;
+  color: #ffffff;
+}
+
+.help-card h3 {
+  color: #ffffff;
+}
+
+.help-card p {
+  color: #d1dce3;
+}
+
+.help-card button {
+  color: #ff982e;
 }
 
 .help-icon {
@@ -158,11 +164,16 @@ button {
 }
 
 .profile {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  border-top: 1px solid #edf0ed;
-  padding-top: 16px;
+  border-top: 1px solid #355263;
+  color: #ffffff;
+}
+
+.profile strong {
+  color: #ffffff;
+}
+
+.profile small {
+  color: #c0ced7;
 }
 
 .avatar, .top-avatar {
@@ -294,13 +305,24 @@ button {
 .hero-banner {
   min-height: 225px;
   border-radius: 15px;
-  background: linear-gradient(110deg, #103e2c, #19774d);
+  background:
+    linear-gradient(
+      90deg,
+      rgba(9, 43, 40, 0.94),
+      rgba(9, 43, 40, 0.68),
+      rgba(9, 43, 40, 0.12)
+    ),
+    url('https://images.unsplash.com/photo-1504307651254-35680f356dfd');
+
+  background-size: cover;
+  background-position: center;
   color: white;
   padding: 27px 35px;
   display: flex;
   justify-content: space-between;
   overflow: hidden;
   position: relative;
+  box-shadow: 0 10px 25px rgba(16, 43, 58, 0.15);
 }
 
 .hero-copy {
@@ -625,16 +647,24 @@ button {
 }
 
 .supplier-avatar {
-  width: 37px;
-  height: 37px;
-  background: #e9f4ec;
-  color: #18794e;
+  width: 55px;
+  height: 55px;
+  min-width: 55px;
+  background: #fff0df;
+  color: #ed7d22;
   display: grid;
   place-items: center;
-  border-radius: 9px;
+  border-radius: 10px;
   font-weight: 700;
+  overflow: hidden;
 }
 
+.supplier-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 4px;
+}
 .supplier-info {
   flex: 1;
 }
@@ -710,9 +740,26 @@ footer span {
   font-size: 11px;
   font-weight: 700;
 }
-
 .table-wrap {
+  display: block;
+  width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
+  direction: ltr;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-wrap table {
+  min-width: 650px;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table-wrap th,
+.table-wrap td {
+  white-space: nowrap;
+  padding: 14px 12px;
 }
 
 table {
@@ -756,6 +803,22 @@ th {
   .sidebar {
     width: 65px;
     padding: 15px 8px;
+  }
+    /* Fix sidebar branding on mobile */
+  .sidebar .brand {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0 0 25px;
+    overflow: hidden;
+  }
+
+  .sidebar .brand > div:last-child {
+    display: none;
+  }
+
+  .sidebar .brand-icon {
+    margin: 0 auto;
   }
 
   .brand {
@@ -1258,3 +1321,612 @@ th {
   opacity: 0.5;
   cursor: not-allowed;
 }
+/* BUILDWISE SIDEBAR FINAL STYLING */
+
+.sidebar .menu-label {
+  color: #b8c7d1;
+}
+
+.sidebar .nav-item {
+  background: transparent;
+  border: none;
+  color: #e5edf3;
+  width: 100%;
+  padding: 13px 12px;
+  border-radius: 9px;
+  text-align: left;
+}
+
+.sidebar .nav-item:hover,
+.sidebar .nav-item.active {
+  background: #f28c28;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.sidebar .nav-icon {
+  color: inherit;
+}
+
+.sidebar .help-card {
+  background: #1d4052;
+  color: #ffffff;
+  border: 1px solid #426174;
+}
+
+.sidebar .help-card h3 {
+  color: #ffffff;
+}
+
+.sidebar .help-card p {
+  color: #d1dce3;
+}
+
+.sidebar .help-card button {
+  color: #ff982e;
+}
+
+.sidebar .profile {
+  border-top: 1px solid #355263;
+  color: #ffffff;
+}
+
+.sidebar .profile strong {
+  color: #ffffff;
+}
+
+.sidebar .profile small {
+  color: #c0ced7;
+}
+/* Improve dashboard background readability */
+.app-shell {
+  background-image:
+    linear-gradient(
+      rgba(235, 242, 246, 0.30),
+      rgba(235, 242, 246, 0.30)
+    ),
+    url('https://images.unsplash.com/photo-1504307651254-35680f356dfd');
+
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+.material-card,
+.stat-card,
+.supplier-panel,
+.comparison-panel {
+  background: rgba(255, 255, 255, 0.94);
+}
+/* BuildWise Material Card Design */
+
+.material-card {
+  background: #ffffff !important;
+  border: 1px solid #dce4e9;
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 8px 24px rgba(16, 43, 58, 0.10);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.material-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(16, 43, 58, 0.16);
+}
+
+.material-card h3 {
+  color: #102b3a;
+}
+
+.material-card .price-row h2 {
+  color: #ed7d22;
+}
+
+.material-card .category-pill {
+  background: #fff0df;
+  color: #c76612;
+}
+
+.material-icon {
+  background: #fff1e2;
+}
+/* Construction Orange Hero Button */
+
+.hero-copy button {
+  background: #f28c28;
+  color: #ffffff;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.hero-copy button:hover {
+  background: #d96f12;
+  transform: translateY(-2px);
+}
+/* BuildWise Hero Illustration */
+
+.hero-circle {
+  width: 180px;
+  height: 180px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.building {
+  font-size: 100px;
+  filter: none;
+  text-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.hero-stat {
+  background: #ffffff;
+  color: #102b3a;
+  border-left: 4px solid #f28c28;
+  border-radius: 10px;
+}
+/* BuildWise Dashboard Statistics */
+
+.stat-card {
+  background: #ffffff;
+  border: 1px solid #dce4e9;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 6px 20px rgba(16, 43, 58, 0.09);
+}
+
+.stat-top {
+  color: #526575;
+}
+
+.stat-top b {
+  background: #fff0df;
+  color: #ed7d22;
+  border-radius: 9px;
+}
+
+.stat-card h2 {
+  color: #102b3a;
+  font-size: 26px;
+}
+
+.stat-card small {
+  color: #718293;
+}
+/* BuildWise Theme Colors */
+
+.eyebrow,
+.section-heading a,
+.text-button {
+  color: #e87918;
+}
+
+.primary-button,
+.compare-button {
+  background: #f28c28;
+  color: #ffffff;
+}
+
+.primary-button:hover,
+.compare-button:hover {
+  background: #d96f12;
+}
+
+.section-heading h2,
+.welcome-row h1 {
+  color: #102b3a;
+}
+
+.subtitle,
+.section-heading p {
+  color: #526575;
+}
+.comparison-panel {
+  background: #ffffff !important;
+  border: 1px solid #dce4e9;
+  border-radius: 15px;
+  padding: 24px;
+  box-shadow: 0 8px 25px rgba(16, 43, 58, 0.10);
+}
+
+.comparison-panel th {
+  color: #526575;
+}
+
+.comparison-panel td {
+  color: #102b3a;
+}
+
+.comparison-panel .text-button {
+  color: #ed7d22;
+}
+/* BuildWise Supplier Directory */
+
+.supplier-row {
+  background: #ffffff;
+  border: 1px solid #dce4e9;
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 14px;
+  box-shadow: 0 6px 20px rgba(16, 43, 58, 0.08);
+}
+
+
+.supplier-info strong {
+  color: #102b3a;
+}
+
+.supplier-info small {
+  color: #718293;
+}
+
+.rating {
+  color: #d98a16;
+}
+
+.supplier-row .contact-button {
+  border: 1px solid #f28c28;
+  color: #d96f12;
+}
+
+.supplier-row .contact-button:hover {
+  background: #f28c28;
+  color: #ffffff;
+}
+/* BuildWise Inquiry Table */
+
+.stat-card:has(.table-wrap) {
+  background: #ffffff;
+  border: 1px solid #dce4e9;
+  border-radius: 15px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(16, 43, 58, 0.08);
+}
+
+.table-wrap table {
+  min-width: 750px;
+  font-size: 12px;
+}
+
+.table-wrap th {
+  color: #526575;
+  font-weight: 700;
+  background: #f7f9fb;
+}
+
+.table-wrap td {
+  color: #263b4a;
+  line-height: 1.6;
+  vertical-align: top;
+}
+
+.table-wrap tr:hover td {
+  background: #fff8f0;
+}
+
+/* BuildWise mobile header improvements */
+@media (max-width: 700px) {
+  .topbar {
+    min-height: 65px;
+    height: auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .topbar .brand {
+    display: none;
+  }
+
+  .main-content {
+    min-width: 0;
+    overflow-x: hidden;
+  }
+
+  .page-content {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .welcome-row h1,
+  .welcome-row h2 {
+    font-size: 22px;
+  }
+
+  .material-card {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .supplier-row {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+/* Responsive comparison table */
+.table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-wrap table {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+}
+
+.table-wrap th,
+.table-wrap td {
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  .comparison-panel {
+    padding: 15px;
+    overflow: hidden;
+  }
+
+  .comparison-heading {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .table-wrap {
+    margin-top: 15px;
+  }
+
+  .table-wrap table {
+    min-width: 600px;
+  }
+}
+/* Responsive comparison table */
+.table-wrap {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  direction: ltr;
+}
+
+.table-wrap table {
+  width: 100%;
+  min-width: 650px;
+  margin: 0;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+
+.table-wrap th,
+.table-wrap td {
+  white-space: nowrap;
+  padding: 14px 12px;
+}
+
+@media (max-width: 700px) {
+  .comparison-panel {
+    padding: 15px;
+    overflow: hidden;
+  }
+
+  .comparison-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+}
+
+/* ================================
+   ADMIN DASHBOARD LAYOUT
+================================ */
+
+.admin-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.admin-menu,
+.admin-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 18px;
+  background: #ffffff;
+  border: 1px solid #e7ece8;
+  border-radius: 14px;
+  box-sizing: border-box;
+}
+
+.admin-menu h2,
+.admin-sidebar h3 {
+  margin: 0 0 12px;
+}
+
+.admin-menu-button,
+.admin-nav-item {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 9px;
+  background: #f3f6f5;
+  color: #173b36;
+  text-align: left;
+  cursor: pointer;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.admin-menu-button.active,
+.admin-nav-item.active,
+.admin-nav-item:hover {
+  background: #e4f2e9;
+  color: #087b50;
+  font-weight: 700;
+}
+
+.admin-main-content {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Dashboard statistic cards */
+.admin-main-content .stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.admin-main-content .stat-card {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+/* Admin sections and tables */
+.admin-users-section {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.admin-users-table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.admin-users-table::-webkit-scrollbar {
+  height: 8px;
+}
+
+.admin-users-table::-webkit-scrollbar-thumb {
+  background: #999;
+  border-radius: 10px;
+}
+
+.admin-users-table table {
+  width: 100%;
+  min-width: 750px;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+
+.admin-users-table th,
+.admin-users-table td {
+  padding: 12px 10px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+  .admin-main-content .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .admin-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .admin-menu,
+  .admin-sidebar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .admin-menu h2,
+  .admin-sidebar h3 {
+    grid-column: 1 / -1;
+  }
+
+  .admin-menu-button,
+  .admin-nav-item {
+    padding: 10px 8px;
+    font-size: 12px;
+  }
+
+  .admin-main-content .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+/* Small mobile */
+@media (max-width: 480px) {
+  .admin-main-content .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-menu,
+  .admin-sidebar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-users-section {
+    padding: 14px;
+  }
+}
+
+/* Responsive admin supplier and material tables */
+.admin-users-table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.admin-users-table::-webkit-scrollbar {
+  height: 8px;
+}
+
+.admin-users-table::-webkit-scrollbar-thumb {
+  background: #999;
+  border-radius: 10px;
+}
+
+.admin-users-table table {
+  width: 100%;
+  min-width: 750px;
+  border-collapse: collapse;
+}
+
+.admin-users-table th,
+.admin-users-table td {
+  white-space: nowrap;
+  padding: 12px 10px;
+}
+

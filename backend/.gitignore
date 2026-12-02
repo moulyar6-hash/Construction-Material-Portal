@@ -1,7 +1,11 @@
 .env
 .env.*
 !.env.example
+
 node_modules/
 dist/
 build/
 *.log
+
+backend/uploads/
+frontend/src/uploads/

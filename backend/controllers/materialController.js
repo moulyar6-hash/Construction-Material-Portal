@@ -260,7 +260,9 @@ export const getAllSuppliers = async (req, res) => {
     const suppliers = await User.find({
       accountType: 'supplier'
     })
-      .select('name email rating totalReviews')
+      .select(
+  'name email rating totalReviews businessName contactPerson phone businessAddress city businessDescription businessLogo'
+)
       .sort({ name: 1 })
 
     return res.status(200).json({

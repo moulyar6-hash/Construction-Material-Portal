@@ -3,30 +3,49 @@ import { useEffect, useState } from 'react'
 
 function SupplierDashboard({ user }) {
   const [productCount, setProductCount] = useState(0)
+  const [inquiryCount, setInquiryCount] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
+        setLoading(true)
+        setError('')
+
         const token = localStorage.getItem('buildwiseToken')
 
-        const response = await fetch(
-          'http://localhost:5000/api/materials/my-materials',
-          {
+        const [productsResponse, inquiriesResponse] = await Promise.all([
+          fetch('http://localhost:5000/api/materials/my-materials', {
             headers: {
               Authorization: `Bearer ${token}`
             }
-          }
-        )
+          }),
+          fetch('http://localhost:5000/api/inquiries/supplier-inquiries', {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          })
+        ])
 
-        const data = await response.json()
+        const productsData = await productsResponse.json()
+        const inquiriesData = await inquiriesResponse.json()
 
-        if (!response.ok) {
-          throw new Error(data.message || 'Unable to load dashboard')
+        if (!productsResponse.ok) {
+          throw new Error(productsData.message || 'Unable to load products')
         }
 
-        setProductCount(data.count || 0)
+        if (!inquiriesResponse.ok) {
+          throw new Error(inquiriesData.message || 'Unable to load inquiries')
+        }
+
+        const products = productsData.materials || []
+        const inquiries = inquiriesData.inquiries || []
+
+        setProductCount(products.length)
+        setInquiryCount(
+          inquiries.filter(item => item.status === 'Pending').length
+        )
 
       } catch (error) {
         setError(error.message)
@@ -51,7 +70,7 @@ function SupplierDashboard({ user }) {
     },
     {
       title: 'New Inquiries',
-      value: '0',
+      value: loading ? '...' : inquiryCount,
       icon: '✉'
     },
     {
@@ -66,11 +85,7 @@ function SupplierDashboard({ user }) {
       <section className="welcome-row">
         <div>
           <p className="eyebrow">SUPPLIER MANAGEMENT PLATFORM</p>
-
-          <h1>
-            Welcome, {user?.name || 'Supplier'}! 👋
-          </h1>
-
+          <h1>Welcome, {user?.name || 'Supplier'}! 👋</h1>
           <p className="subtitle">
             Manage your construction materials and connect with buyers.
           </p>
@@ -99,7 +114,9 @@ function SupplierDashboard({ user }) {
               {stat.title === 'My Products' ||
               stat.title === 'Active Listings'
                 ? 'Your material listings'
-                : 'Your business overview'}
+                : stat.title === 'New Inquiries'
+                  ? 'Pending buyer inquiries'
+                  : 'Your business overview'}
             </small>
           </div>
         ))}

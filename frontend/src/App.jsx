@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './App.css'
 import SupplierDashboard from './SupplierDashboard'
 import AdminDashboard from './AdminDashboard'
@@ -28,6 +28,8 @@ const [supplierInquiryError, setSupplierInquiryError] = useState('')
 const [search, setSearch] = useState('')
 const [category, setCategory] = useState('All')
 const [priceSort, setPriceSort] = useState('low')
+const [materialLocation, setMaterialLocation] = useState('All')
+const [priceRange, setPriceRange] = useState('All')
 const [selected, setSelected] = useState([])
 const [showCompare, setShowCompare] = useState(false)
 const [buyerMaterials, setBuyerMaterials] = useState([])
@@ -45,6 +47,7 @@ const [materialsError, setMaterialsError] = useState('')
 const [supplierReviews, setSupplierReviews] = useState({})
 const [reviewSupplier, setReviewSupplier] = useState(null)
 const [viewReviewsSupplier, setViewReviewsSupplier] = useState(null)
+const [viewSupplierProfile, setViewSupplierProfile] = useState(null)
 const [reviewRating, setReviewRating] = useState(5)
 const [reviewComment, setReviewComment] = useState('')
 const [reviewLoading, setReviewLoading] = useState(false)
@@ -70,6 +73,151 @@ const [materialForm, setMaterialForm] = useState({
 })
 
 const [editingMaterialId, setEditingMaterialId] = useState(null)
+
+const [businessProfile, setBusinessProfile] = useState({
+  businessName: '',
+  contactPerson: '',
+  phone: '',
+  businessAddress: '',
+  city: '',
+  businessDescription: ''
+})
+
+const [profileLoading, setProfileLoading] = useState(false)
+const [profileSaving, setProfileSaving] = useState(false)
+const [profileError, setProfileError] = useState('')
+const [logoFile, setLogoFile] = useState(null)
+const [logoUploading, setLogoUploading] = useState(false)
+const [businessLogo, setBusinessLogo] = useState('')
+
+const fetchBusinessProfile = async () => {
+  try {
+    setProfileLoading(true)
+    setProfileError('')
+
+    const token = localStorage.getItem('buildwiseToken')
+
+    const response = await fetch(
+      'http://localhost:5000/api/auth/profile',
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    )
+
+    const data = await response.json()
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Unable to load business profile')
+    }
+
+    setBusinessProfile(data.profile)
+    setBusinessLogo(
+  data.profile.businessLogo
+    ? `http://localhost:5000/uploads/${data.profile.businessLogo}`
+    : ''
+)
+
+  } catch (error) {
+    setProfileError(error.message)
+  } finally {
+    setProfileLoading(false)
+  }
+}
+
+const handleUploadBusinessLogo = async (e) => {
+  e.preventDefault()
+
+  if (!logoFile) {
+    alert('Please select a logo first.')
+    return
+  }
+
+  try {
+    setLogoUploading(true)
+
+    const token = localStorage.getItem('buildwiseToken')
+    const formData = new FormData()
+
+    formData.append('businessLogo', logoFile)
+
+    const response = await fetch(
+      'http://localhost:5000/api/auth/profile/logo',
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`
+        },
+        body: formData
+      }
+    )
+
+    const data = await response.json()
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Logo upload failed')
+    }
+
+    setBusinessLogo(
+      `http://localhost:5000${data.logoUrl}`
+    )
+    setLogoFile(null)
+
+    alert('Business logo uploaded successfully!')
+
+  } catch (error) {
+    alert(error.message)
+  } finally {
+    setLogoUploading(false)
+  }
+}
+
+
+const handleSaveBusinessProfile = async (e) => {
+  e.preventDefault()
+
+  try {
+    setProfileSaving(true)
+    setProfileError('')
+
+    const token = localStorage.getItem('buildwiseToken')
+
+    const response = await fetch(
+      'http://localhost:5000/api/auth/profile',
+      {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify(businessProfile)
+      }
+    )
+
+    const data = await response.json()
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Unable to save profile')
+    }
+
+    setBusinessProfile(data.profile)
+    setBusinessLogo(
+  data.profile.businessLogo
+    ? `http://localhost:5000/uploads/${data.profile.businessLogo}`
+    : ''
+)
+    alert('Business profile updated successfully!')
+
+  } catch (error) {
+    setProfileError(error.message)
+  } finally {
+    setProfileSaving(false)
+  }
+}
+
+
+
 
 const fetchMyMaterials = async () => {
   try {
@@ -551,16 +699,29 @@ const handleUpdateStock = async (id, currentStock) => {
 
   // Search materials
   const filteredMaterials = buyerMaterials.filter((item) => {
-    const matchesSearch =
-      item.name.toLowerCase().includes(search.toLowerCase()) ||
-      (item.supplier?.name || '').toLowerCase().includes(search.toLowerCase()) ||
-      item.location.toLowerCase().includes(search.toLowerCase())
+  const matchesSearch =
+    item.name.toLowerCase().includes(search.toLowerCase()) ||
+    (item.supplier?.name || '').toLowerCase().includes(search.toLowerCase()) ||
+    item.location.toLowerCase().includes(search.toLowerCase())
 
-    const matchesCategory =
-      category === 'All' || item.category === category
+  const matchesCategory =
+    category === 'All' || item.category === category
 
-    return matchesSearch && matchesCategory
-  })
+  const matchesLocation =
+    materialLocation === 'All' ||
+    item.location === materialLocation
+
+  const price = Number(item.price)
+
+  const matchesPriceRange =
+    priceRange === 'All' ||
+    (priceRange === 'under500' && price < 500) ||
+    (priceRange === '500-5000' && price >= 500 && price < 5000) ||
+    (priceRange === '5000-50000' && price >= 5000 && price < 50000) ||
+    (priceRange === 'above50000' && price >= 50000)
+
+  return matchesSearch && matchesCategory && matchesLocation && matchesPriceRange
+})
   const sortedMaterials = [...filteredMaterials].sort((a, b) => {
   if (priceSort === 'low') {
     return Number(a.price) - Number(b.price)
@@ -615,6 +776,14 @@ const navItems = user?.accountType === 'admin'
         { name: 'My Inquiries', icon: '✉' },
         { name: 'Saved Suppliers', icon: '♡' },
       ]
+      // Automatically load buyer dashboard data
+useEffect(() => {
+  if (isLoggedIn && user?.accountType === 'buyer') {
+    fetchMarketplaceMaterials()
+    fetchAllSuppliers()
+    fetchBuyerInquiries()
+  }
+}, [isLoggedIn, user?.accountType])
 
   // Login and registration page
   if (!isLoggedIn) {
@@ -931,8 +1100,11 @@ const filteredSuppliers = supplierDetails.filter((supplier) => {
 if (item.name === 'Buyer Inquiries') {
   fetchSupplierInquiries()
 }
+if (item.name === 'Business Profile') {
+  fetchBusinessProfile()
+}
                 
-                if (item.name === 'Materials') {
+                if (item.name === 'Materials' || item.name === 'Price Comparison') {
                   fetchMarketplaceMaterials()
                 }
                 if (item.name === 'Suppliers') {
@@ -1006,7 +1178,7 @@ if (item.name === 'Buyer Inquiries') {
         <div className="page-content">
 
           {user?.accountType === 'admin' ? (
-  <AdminDashboard user={user} />
+  <AdminDashboard user={user} active={active} />
 ) : user?.accountType === 'supplier' ? (
 
   active === 'Dashboard' ? (
@@ -1149,6 +1321,21 @@ if (item.name === 'Buyer Inquiries') {
     </form>
   </div>
 )}
+<select
+  value={materialLocation}
+  onChange={(e) => setMaterialLocation(e.target.value)}
+>
+  <option value="All">All Locations</option>
+
+  {[...new Set(buyerMaterials.map(item => item.location))]
+    .filter(Boolean)
+    .sort()
+    .map(location => (
+      <option key={location} value={location}>
+        {location}
+      </option>
+    ))}
+</select>
 
 {/* MY PRODUCTS SECTION */}
 {active === 'My Products' && (
@@ -1280,6 +1467,197 @@ if (item.name === 'Buyer Inquiries') {
     )}
   </section>
 )}
+<select
+  value={materialLocation}
+  onChange={(e) => setMaterialLocation(e.target.value)}
+>
+  <option value="All">All Locations</option>
+
+  {[...new Set(buyerMaterials.map(item => item.location))]
+    .filter(Boolean)
+    .sort()
+    .map(location => (
+      <option key={location} value={location}>
+        {location}
+      </option>
+    ))}
+</select>
+
+{/* BUSINESS PROFILE SECTION */}
+{active === 'Business Profile' && (
+  <section className="stat-card material-form-card">
+    <h2>🏢 Business Profile</h2>
+    <p>Manage your supplier business information.</p>
+
+    <div className="business-logo-section">
+      <h3>Business Logo</h3>
+
+      {businessLogo && (
+        <img
+          src={businessLogo}
+          alt="Business Logo"
+          style={{
+            width: '120px',
+            height: '120px',
+            objectFit: 'contain',
+            borderRadius: '10px',
+            border: '1px solid #ddd',
+            marginBottom: '12px'
+          }}
+        />
+      )}
+
+      <form onSubmit={handleUploadBusinessLogo}>
+        <input
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          onChange={(e) =>
+            setLogoFile(e.target.files[0] || null)
+          }
+        />
+
+        <button
+          type="submit"
+          className="primary-button"
+          disabled={!logoFile || logoUploading}
+        >
+          {logoUploading ? 'Uploading...' : 'Upload Business Logo'}
+        </button>
+      </form>
+
+      <small>Accepted formats: JPG, PNG and WEBP. Maximum size: 2 MB.</small>
+    </div>
+
+
+    {profileLoading ? (
+      <p>Loading business profile...</p>
+    ) : (
+      <form
+        className="material-form"
+        onSubmit={handleSaveBusinessProfile}
+      >
+        <div className="form-grid">
+          <div className="auth-field">
+            <label>Business Name</label>
+            <input
+              type="text"
+              value={businessProfile.businessName}
+              onChange={(e) =>
+                setBusinessProfile({
+                  ...businessProfile,
+                  businessName: e.target.value
+                })
+              }
+              placeholder="Enter business name"
+              required
+            />
+          </div>
+
+          <div className="auth-field">
+            <label>Contact Person</label>
+            <input
+              type="text"
+              value={businessProfile.contactPerson}
+              onChange={(e) =>
+                setBusinessProfile({
+                  ...businessProfile,
+                  contactPerson: e.target.value
+                })
+              }
+              placeholder="Enter contact person"
+              required
+            />
+          </div>
+
+          <div className="auth-field">
+            <label>Phone Number</label>
+            <input
+              type="tel"
+              value={businessProfile.phone}
+              onChange={(e) =>
+                setBusinessProfile({
+                  ...businessProfile,
+                  phone: e.target.value
+                })
+              }
+              placeholder="Enter phone number"
+              required
+            />
+          </div>
+
+          <div className="auth-field">
+            <label>Email Address</label>
+            <input
+              type="email"
+              value={user?.email || ''}
+              readOnly
+            />
+          </div>
+
+          <div className="auth-field">
+            <label>Business Address</label>
+            <input
+              type="text"
+              value={businessProfile.businessAddress}
+              onChange={(e) =>
+                setBusinessProfile({
+                  ...businessProfile,
+                  businessAddress: e.target.value
+                })
+              }
+              placeholder="Enter business address"
+              required
+            />
+          </div>
+
+          <div className="auth-field">
+            <label>City</label>
+            <input
+              type="text"
+              value={businessProfile.city}
+              onChange={(e) =>
+                setBusinessProfile({
+                  ...businessProfile,
+                  city: e.target.value
+                })
+              }
+              placeholder="Enter city"
+              required
+            />
+          </div>
+
+          <div className="auth-field">
+            <label>Business Description</label>
+            <textarea
+              value={businessProfile.businessDescription}
+              onChange={(e) =>
+                setBusinessProfile({
+                  ...businessProfile,
+                  businessDescription: e.target.value
+                })
+              }
+              placeholder="Describe your business and materials"
+              rows="4"
+            />
+          </div>
+        </div>
+
+        {profileError && (
+          <p className="auth-error">{profileError}</p>
+        )}
+
+        <button
+          type="submit"
+          className="primary-button"
+          disabled={profileSaving || profileLoading}
+        >
+          {profileSaving ? 'Saving...' : 'Save Business Profile'}
+        </button>
+      </form>
+    )}
+  </section>
+)}
+
 {/* BUYER INQUIRIES SECTION */}
 {active === 'Buyer Inquiries' && (
   <section className="stat-card">
@@ -1373,105 +1751,178 @@ if (item.name === 'Buyer Inquiries') {
 )) : (
 
 <>
+
   {active === 'Suppliers' ? (
   <>
-    <section className="welcome-row">
-      <div>
-        <p className="eyebrow">SUPPLIER DIRECTORY</p>
-        <h1>Trusted Suppliers</h1>
-        <p className="subtitle">
-          Discover and connect with construction material suppliers.
-        </p>
-      </div>
-    </section>
 
-    <section className="filters">
-      <div className="search-box">
-        <span>⌕</span>
-        <input
-          type="text"
-          placeholder="Search suppliers by name..."
-          value={supplierSearch}
-          onChange={(e) => setSupplierSearch(e.target.value)}
-        />
-      </div>
+{viewSupplierProfile && (
+  <section className="stat-card supplier-profile-details">
+    <button
+      className="text-button"
+      onClick={() => setViewSupplierProfile(null)}
+    >
+      ← Back to Suppliers
+    </button>
 
-      <select
-        value={supplierLocation}
-        onChange={(e) => setSupplierLocation(e.target.value)}
-      >
-        <option value="All">All Locations</option>
-        {supplierLocations.map((location) => (
-          <option key={location} value={location}>
-            {location}
-          </option>
-        ))}
-      </select>
-    </section>
-
-    {suppliersLoading && <p>Loading suppliers...</p>}
-
-    {suppliersError && (
-      <p className="auth-error">{suppliersError}</p>
+    {viewSupplierProfile.businessLogo && (
+      <img
+        src={`http://localhost:5000/uploads/${viewSupplierProfile.businessLogo}`}
+        alt="Business Logo"
+        style={{
+          width: '110px',
+          height: '110px',
+          objectFit: 'contain'
+        }}
+      />
     )}
 
-    {!suppliersLoading && !suppliersError && (
-      <section className="supplier-panel">
-        {filteredSuppliers.length === 0 ? (
-          <p className="empty-state">No suppliers found.</p>
-        ) : (
-          
-          filteredSuppliers.map((supplier) => (
-            <div className="supplier-row" key={supplier._id}>
-              <div className="supplier-avatar">
-                {supplier.name.charAt(0).toUpperCase()}
-              </div>
+    <h2>
+      {viewSupplierProfile.businessName || viewSupplierProfile.name}
+    </h2>
 
-              <div className="supplier-info">
-                <strong>{supplier.name}</strong>
-                <small>
-                  {supplier.material} · {supplier.location}
-                </small>
-                <small>{supplier.email}</small>
-              </div>
+    <p>📍 {viewSupplierProfile.businessAddress}, {viewSupplierProfile.city}</p>
+    <p>👤 {viewSupplierProfile.contactPerson || viewSupplierProfile.name}</p>
+    <p>📞 {viewSupplierProfile.phone || 'Not provided'}</p>
+    <p>✉️ {viewSupplierProfile.email}</p>
 
-              <button
-                className="rating view-reviews-button"
-                onClick={() => handleViewReviews(supplier)}
-              >
-                ★ {supplier.rating > 0
-                  ? Number(supplier.rating).toFixed(1)
-                  : 'No reviews'}
-                ({supplier.totalReviews || 0} reviews)
-                · View Reviews
-              </button>
-              <button
-  className="contact-button"
-  onClick={() => handleSaveSupplier(supplier)}
+    <h3>About Business</h3>
+    <p>
+      {viewSupplierProfile.businessDescription || 'No description available.'}
+    </p>
+
+    <h3>Supplier Rating</h3>
+    <p>
+      ★ {Number(viewSupplierProfile.rating || 0).toFixed(1)}
+      ({viewSupplierProfile.totalReviews || 0} reviews)
+    </p>
+  </section>
+)}
+
+    
+
+    {!viewSupplierProfile && (
+      <>
+        <section className="welcome-row">
+          <div>
+            <p className="eyebrow">SUPPLIER DIRECTORY</p>
+            <h1>Trusted Suppliers</h1>
+            <p className="subtitle">
+              Discover and connect with construction material suppliers.
+            </p>
+          </div>
+        </section>
+
+        <section className="filters">
+          {/* KEEP YOUR EXISTING SEARCH INPUT AND LOCATION SELECT HERE */}
+        </section>
+        <select
+  value={priceRange}
+  onChange={(e) => setPriceRange(e.target.value)}
 >
-  ♡ Save Supplier
-</button>
-
-              <a
-                className="contact-button"
-                href={`mailto:${supplier.email}`}
-              >
-                Contact
-              </a>
-              <button
-  className="contact-button"
-  onClick={() => handleSaveSupplier(supplier)}
+  <option value="All">All Prices</option>
+  <option value="under500">Under ₹500</option>
+  <option value="500-5000">₹500 – ₹4,999</option>
+  <option value="5000-50000">₹5,000 – ₹49,999</option>
+  <option value="above50000">₹50,000 and Above</option>
+</select>
+        <select
+  value={priceRange}
+  onChange={(e) => setPriceRange(e.target.value)}
 >
-  ♡ Save Supplier
-</button>
-            </div>
-          ))
-          
+  <option value="All">All Prices</option>
+  <option value="under500">Under ₹500</option>
+  <option value="500-5000">₹500 – ₹4,999</option>
+  <option value="5000-50000">₹5,000 – ₹49,999</option>
+  <option value="above50000">₹50,000 and Above</option>
+</select>
+        <select
+  value={materialLocation}
+  onChange={(e) => setMaterialLocation(e.target.value)}
+>
+  <option value="All">All Locations</option>
+
+  {[...new Set(buyerMaterials.map(item => item.location))]
+    .filter(Boolean)
+    .sort()
+    .map(location => (
+      <option key={location} value={location}>
+        {location}
+      </option>
+    ))}
+</select>
+
+        {suppliersLoading && <p>Loading suppliers...</p>}
+
+        {suppliersError && (
+          <p className="auth-error">{suppliersError}</p>
         )}
-      </section>
+        <p>Supplier count: {filteredSuppliers.length}</p>
+
+        
+{!suppliersLoading && !suppliersError && (
+  <section className="supplier-panel">
+    {filteredSuppliers.length === 0 ? (
+      <p className="empty-state">No suppliers found.</p>
+    ) : (
+      filteredSuppliers.map((supplier) => (
+        <div className="supplier-row" key={supplier._id}>
+          <div className="supplier-avatar">
+            {supplier.businessLogo ? (
+              <img
+                src={`http://localhost:5000/uploads/${supplier.businessLogo}`}
+                alt="Business Logo"
+              />
+            ) : (
+              supplier.name.charAt(0).toUpperCase()
+            )}
+          </div>
+
+          <div className="supplier-info">
+            <strong>{supplier.businessName || supplier.name}</strong>
+            <small>📍 {supplier.businessAddress}, {supplier.city}</small>
+            <small>👤 {supplier.contactPerson || supplier.name}</small>
+            <small>📞 {supplier.phone || 'Phone not provided'}</small>
+            <small>✉️ {supplier.email}</small>
+            <small>{supplier.businessDescription}</small>
+          </div>
+
+          <button
+            className="rating view-reviews-button"
+            onClick={() => handleViewReviews(supplier)}
+          >
+            ★ {Number(supplier.rating || 0).toFixed(1)}
+            ({supplier.totalReviews || 0} reviews) · View Reviews
+          </button>
+
+          <button
+            className="contact-button"
+            onClick={() => setViewSupplierProfile(supplier)}
+          >
+            View Profile
+          </button>
+          <button
+  className="contact-button"
+  onClick={() => handleSaveSupplier(supplier)}
+>
+  ♡ Save Supplier
+</button>
+
+          <a
+            className="contact-button"
+            href={`mailto:${supplier.email}`}
+          >
+            Contact
+          </a>
+        </div>
+      ))
+    )}
+  </section>
+)}
+
+      </>
     )}
   </>
- ) : active === 'Saved Suppliers' ? (
+) : active === 'Saved Suppliers' ? (
   <>
     <section className="welcome-row">
       <div>
@@ -1483,52 +1934,67 @@ if (item.name === 'Buyer Inquiries') {
       </div>
     </section>
 
-    <section className="supplier-panel">
-      {savedSuppliers.length === 0 ? (
-        <p className="empty-state">
-          No saved suppliers yet. Visit the Suppliers page to save your favourites.
-        </p>
-      ) : (
-        savedSuppliers.map((supplier) => (
-          <div className="supplier-row" key={supplier._id}>
-            <div className="supplier-avatar">
-              {supplier.name.charAt(0).toUpperCase()}
-            </div>
-
-            <div className="supplier-info">
-              <strong>{supplier.name}</strong>
-              <small>
-                {supplier.material} · {supplier.location}
-              </small>
-              <small>{supplier.email}</small>
-            </div>
-
-            <button
-              className="contact-button"
-              onClick={() => handleViewReviews(supplier)}
-            >
-              ★ {Number(supplier.rating || 0).toFixed(1)} · Reviews
-            </button>
-
-            <button
-              className="text-button"
-              onClick={() => {
-                const updated = savedSuppliers.filter(
-                  (item) => item._id !== supplier._id
-                )
-                setSavedSuppliers(updated)
-                localStorage.setItem(
-                  'buildwiseSavedSuppliers',
-                  JSON.stringify(updated)
-                )
-              }}
-            >
-              Remove ♡
-            </button>
+    
+{!suppliersLoading && !suppliersError && (
+  <section className="supplier-panel">
+    {filteredSuppliers.length === 0 ? (
+      <p className="empty-state">No suppliers found.</p>
+    ) : (
+      filteredSuppliers.map((supplier) => (
+        <div className="supplier-row" key={supplier._id}>
+          <div className="supplier-avatar">
+            {supplier.businessLogo ? (
+              <img
+                src={`http://localhost:5000/uploads/${supplier.businessLogo}`}
+                alt={`${supplier.businessName || supplier.name} logo`}
+              />
+            ) : (
+              supplier.name.charAt(0).toUpperCase()
+            )}
           </div>
-        ))
-      )}
-    </section>
+
+          <div className="supplier-info">
+            <strong>{supplier.businessName || supplier.name}</strong>
+            <small>
+              📍 {supplier.businessAddress || supplier.location}, {supplier.city || ''}
+            </small>
+            <small>👤 {supplier.contactPerson || supplier.name}</small>
+            <small>📞 {supplier.phone || 'Phone not provided'}</small>
+            <small>✉️ {supplier.email}</small>
+            {supplier.businessDescription && (
+              <small>{supplier.businessDescription}</small>
+            )}
+          </div>
+
+          <button
+            className="rating view-reviews-button"
+            onClick={() => handleViewReviews(supplier)}
+          >
+            ★ {supplier.rating > 0
+              ? Number(supplier.rating).toFixed(1)
+              : 'No reviews'}
+            ({supplier.totalReviews || 0} reviews) · View Reviews
+          </button>
+
+          <button
+            className="contact-button"
+            onClick={() => setViewSupplierProfile(supplier)}
+          >
+            View Profile
+          </button>
+
+          <a
+            className="contact-button"
+            href={`mailto:${supplier.email}`}
+          >
+            Contact
+          </a>
+        </div>
+      ))
+    )}
+  </section>
+)}
+
   </> 
 ) : active === 'My Inquiries' ? (
   <>
@@ -1582,6 +2048,8 @@ if (item.name === 'Buyer Inquiries') {
 
 ) : (
   <>
+    {active === 'Dashboard' && (
+      <>
     <section className="welcome-row">
       <div>
         <p className="eyebrow">CONSTRUCTION PROCUREMENT PLATFORM</p>
@@ -1603,6 +2071,7 @@ if (item.name === 'Buyer Inquiries') {
       </button>
     </section>
 
+    
     <section className="hero-banner">
       <div className="hero-copy">
         <span className="hero-tag">
@@ -1663,6 +2132,8 @@ if (item.name === 'Buyer Inquiries') {
         <small>Selected materials</small>
       </div>
     </section>
+      </>
+    )}
 
     <section className="section-heading">
       <div>
@@ -1692,6 +2163,20 @@ if (item.name === 'Buyer Inquiries') {
         <option value="Sand">Sand</option>
         <option value="Aggregates">Aggregates</option>
       </select>
+      <select
+  value={materialLocation}
+  onChange={(e) => setMaterialLocation(e.target.value)}
+>
+  <option value="All">All Locations</option>
+  {[...new Set(buyerMaterials.map(item => item.location))]
+    .filter(Boolean)
+    .sort()
+    .map(location => (
+      <option key={location} value={location}>
+        {location}
+      </option>
+    ))}
+</select>
 
       <select
         value={priceSort}
@@ -1707,63 +2192,7 @@ if (item.name === 'Buyer Inquiries') {
       <p className="auth-error">{buyerMaterialsError}</p>
     )}
 
-    <section className="material-grid">
-      {sortedMaterials.map((item) => (
-        <article className="material-card" key={item._id}>
-          <div className="material-top">
-            <div className="material-icon">🏗️</div>
-            <span className="category-pill">{item.category}</span>
-            {Number(item.price) === getLowestPriceForMaterial(item) && (
-              <span className="lowest-price-badge">Lowest Price</span>
-            )}
-          </div>
-
-          <h3>{item.name}</h3>
-          <p className="supplier-name">
-            {item.supplier?.name || 'Supplier'}
-          </p>
-
-          <div className="price-row">
-            <div>
-              <small>Price</small>
-              <h2>{formatPrice(Number(item.price))}</h2>
-              <span className="unit">{item.unit}</span>
-            </div>
-          </div>
-
-          <div className="material-footer">
-            <span>⌖ {item.location}</span>
-            <label className="select-label">
-              <input
-                type="checkbox"
-                checked={selected.includes(item._id)}
-                onChange={() => toggleSelect(item._id)}
-              />
-              Compare
-            </label>
-          </div>
-
-          <button
-            className="contact-button"
-            onClick={() => {
-              setInquiryMaterial(item)
-              setInquiryMessage(
-                `I am interested in ${item.name}. Please share more details.`
-              )
-              setInquiryError('')
-            }}
-          >
-            Send Inquiry
-          </button>
-        </article>
-      ))}
-
-      {!buyerMaterialsLoading && sortedMaterials.length === 0 && (
-        <p className="empty-state">
-          No materials found. Try another search.
-        </p>
-      )}
-    </section>
+    
 
 {showCompare ? (
   <section className="comparison-panel">
@@ -1816,20 +2245,45 @@ if (item.name === 'Buyer Inquiries') {
   <section className="material-grid">
     {sortedMaterials.map((item) => (
       <article className="material-card" key={item._id}>
+        <div className="material-top">
+          <div className="material-icon">🏗️</div>
+          <span className="category-pill">{item.category}</span>
+          {Number(item.price) === getLowestPriceForMaterial(item) && (
+            <span className="lowest-price-badge">Lowest Price</span>
+          )}
+        </div>
+
         <h3>{item.name}</h3>
         <p>{item.supplier?.name || 'Supplier'}</p>
-        <h2>{formatPrice(Number(item.price))}</h2>
-        <p>{item.unit}</p>
-        <p>{item.location}</p>
 
-        <label className="select-label">
-          <input
-            type="checkbox"
-            checked={selected.includes(item._id)}
-            onChange={() => toggleSelect(item._id)}
-          />
-          Compare
-        </label>
+        <div className="price-row">
+          <h2>{formatPrice(Number(item.price))}</h2>
+          <span>{item.unit}</span>
+        </div>
+        <small className="material-updated">
+  Last Updated:{' '}
+  {item.updatedAt
+    ? new Date(item.updatedAt).toLocaleString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      })
+    : 'Not available'}
+</small>
+
+        <div className="material-footer">
+          <span>⌖ {item.location}</span>
+          <label className="select-label">
+            <input
+              type="checkbox"
+              checked={selected.includes(item._id)}
+              onChange={() => toggleSelect(item._id)}
+            />
+            Compare
+          </label>
+        </div>
 
         <button
           className="contact-button"
@@ -1845,6 +2299,12 @@ if (item.name === 'Buyer Inquiries') {
         </button>
       </article>
     ))}
+
+    {!buyerMaterialsLoading && sortedMaterials.length === 0 && (
+      <p className="empty-state">
+        No materials found. Try another search.
+      </p>
+    )}
   </section>
 )}
 
@@ -1899,22 +2359,17 @@ if (item.name === 'Buyer Inquiries') {
 {selected.length > 0 && !showCompare && (
   <button
     className="compare-button"
-    onClick={() => setShowCompare(true)}
+    onClick={() => {
+  console.log('Compare button clicked')
+  setShowCompare(true)
+}}
   >
     Compare Selected ({selected.length})
   </button>
 )}
 
-
-    {selected.length > 0 && (
-      <button
-        className="compare-button"
-        onClick={() => setShowCompare(true)}
-      >
-        Compare Selected ({selected.length})
-      </button>
-    )}
-
+    {active === 'Dashboard' && (
+      <>
     <section className="section-heading supplier-heading">
       <div>
         <h2>Trusted Suppliers</h2>
@@ -1958,11 +2413,15 @@ if (item.name === 'Buyer Inquiries') {
     <footer>
       © 2026 BuildWise · Construction Material Price Comparison Portal
     </footer>
+      </>
+    )}
   </>
 )}
 </>
 
+
 )}
+
 
         </div>
       </main>

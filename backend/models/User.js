@@ -22,6 +22,44 @@ const userSchema = new mongoose.Schema({
     required: true,
     enum: ['buyer', 'supplier', 'admin']
   },
+    totalReviews: {
+    type: Number,
+    default: 0
+  },
+  businessName: {
+    type: String,
+    trim: true,
+    default: ''
+  },
+  contactPerson: {
+    type: String,
+    trim: true,
+    default: ''
+  },
+  phone: {
+    type: String,
+    trim: true,
+    default: ''
+  },
+  businessAddress: {
+    type: String,
+    trim: true,
+    default: ''
+  },
+  city: {
+    type: String,
+    trim: true,
+    default: ''
+  },
+  businessDescription: {
+    type: String,
+    trim: true,
+    default: ''
+  },
+  businessLogo: {
+  type: String,
+  default: ''
+},
   rating: {
     type: Number,
     default: 0,
