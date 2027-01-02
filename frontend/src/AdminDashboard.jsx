@@ -44,7 +44,7 @@ function AdminDashboard({ user, active }) {
     const fetchData = async (endpoint, setter, errorSetter, loadingSetter, fallback) => {
       try {
         const response = await fetch(
-          `http://localhost:5000/api/admin/${endpoint}`,
+          `https://buildwise-backend-7oy2.onrender.com/api/admin/${endpoint}`,
           {
             headers: {
               Authorization: `Bearer ${getToken()}`
@@ -69,7 +69,7 @@ function AdminDashboard({ user, active }) {
     const fetchStats = async () => {
       try {
         const response = await fetch(
-          'http://localhost:5000/api/admin/stats',
+          'https://buildwise-backend-7oy2.onrender.com/api/admin/stats',
           {
             headers: {
               Authorization: `Bearer ${getToken()}`
@@ -94,7 +94,7 @@ function AdminDashboard({ user, active }) {
     const fetchReports = async () => {
       try {
         const response = await fetch(
-          'http://localhost:5000/api/admin/reports',
+          'https://buildwise-backend-7oy2.onrender.com/api/admin/reports',
           {
             headers: {
               Authorization: `Bearer ${getToken()}`
@@ -150,7 +150,7 @@ function AdminDashboard({ user, active }) {
       setUpdatingSupplier(supplierId)
 
       const response = await fetch(
-        `http://localhost:5000/api/admin/suppliers/${supplierId}/verification`,
+        `https://buildwise-backend-7oy2.onrender.com/api/admin/suppliers/${supplierId}/verification`,
         {
           method: 'PATCH',
           headers: {
@@ -175,7 +175,7 @@ function AdminDashboard({ user, active }) {
 
       // Refresh statistics after verification.
       const statsResponse = await fetch(
-        'http://localhost:5000/api/admin/stats',
+        'https://buildwise-backend-7oy2.onrender.com/api/admin/stats',
         {
           headers: {
             Authorization: `Bearer ${getToken()}`

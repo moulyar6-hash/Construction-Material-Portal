@@ -16,12 +16,12 @@ function SupplierDashboard({ user }) {
         const token = localStorage.getItem('buildwiseToken')
 
         const [productsResponse, inquiriesResponse] = await Promise.all([
-          fetch('http://localhost:5000/api/materials/my-materials', {
+          fetch('https://buildwise-backend-7oy2.onrender.com/api/materials/my-materials', {
             headers: {
               Authorization: `Bearer ${token}`
             }
           }),
-          fetch('http://localhost:5000/api/inquiries/supplier-inquiries', {
+          fetch('https://buildwise-backend-7oy2.onrender.com/api/inquiries/supplier-inquiries', {
             headers: {
               Authorization: `Bearer ${token}`
             }

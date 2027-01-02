@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import './App.css'
 import SupplierDashboard from './SupplierDashboard'
 import AdminDashboard from './AdminDashboard'
+const API_BASE_URL = 'https://buildwise-backend-7oy2.onrender.com'
 
 const materials = [
   { id: 1, name: 'OPC Cement', category: 'Cement', price: 390, unit: '50 kg bag', supplier: 'Sri Lakshmi Traders', location: 'Bengaluru', change: '-2.5%', icon: '🏗️' },
@@ -98,7 +99,7 @@ const fetchBusinessProfile = async () => {
     const token = localStorage.getItem('buildwiseToken')
 
     const response = await fetch(
-      'http://localhost:5000/api/auth/profile',
+      'https://buildwise-backend-7oy2.onrender.com/api/auth/profile',
       {
         headers: {
           Authorization: `Bearer ${token}`
@@ -115,7 +116,7 @@ const fetchBusinessProfile = async () => {
     setBusinessProfile(data.profile)
     setBusinessLogo(
   data.profile.businessLogo
-    ? `http://localhost:5000/uploads/${data.profile.businessLogo}`
+    ? `https://buildwise-backend-7oy2.onrender.com/uploads/${data.profile.businessLogo}`
     : ''
 )
 
@@ -143,7 +144,7 @@ const handleUploadBusinessLogo = async (e) => {
     formData.append('businessLogo', logoFile)
 
     const response = await fetch(
-      'http://localhost:5000/api/auth/profile/logo',
+      'https://buildwise-backend-7oy2.onrender.com/api/auth/profile/logo',
       {
         method: 'POST',
         headers: {
@@ -160,7 +161,7 @@ const handleUploadBusinessLogo = async (e) => {
     }
 
     setBusinessLogo(
-      `http://localhost:5000${data.logoUrl}`
+      `https://buildwise-backend-7oy2.onrender.com${data.logoUrl}`
     )
     setLogoFile(null)
 
@@ -184,7 +185,7 @@ const handleSaveBusinessProfile = async (e) => {
     const token = localStorage.getItem('buildwiseToken')
 
     const response = await fetch(
-      'http://localhost:5000/api/auth/profile',
+      'https://buildwise-backend-7oy2.onrender.com/api/auth/profile',
       {
         method: 'PUT',
         headers: {
@@ -204,7 +205,7 @@ const handleSaveBusinessProfile = async (e) => {
     setBusinessProfile(data.profile)
     setBusinessLogo(
   data.profile.businessLogo
-    ? `http://localhost:5000/uploads/${data.profile.businessLogo}`
+    ? `https://buildwise-backend-7oy2.onrender.com/uploads/${data.profile.businessLogo}`
     : ''
 )
     alert('Business profile updated successfully!')
@@ -227,7 +228,7 @@ const fetchMyMaterials = async () => {
     const token = localStorage.getItem('buildwiseToken')
 
     const response = await fetch(
-      'http://localhost:5000/api/materials/my-materials',
+      'https://buildwise-backend-7oy2.onrender.com/api/materials/my-materials',
       {
         headers: {
           Authorization: `Bearer ${token}`
@@ -257,7 +258,7 @@ const fetchSupplierInquiries = async () => {
     const token = localStorage.getItem('buildwiseToken')
 
     const response = await fetch(
-      'http://localhost:5000/api/inquiries/supplier-inquiries',
+      'https://buildwise-backend-7oy2.onrender.com/api/inquiries/supplier-inquiries',
       {
         headers: {
           Authorization: `Bearer ${token}`
@@ -288,7 +289,7 @@ const handleRespondToInquiry = async (inquiryId, responseMessage) => {
     const token = localStorage.getItem('buildwiseToken')
 
     const response = await fetch(
-      `http://localhost:5000/api/inquiries/${inquiryId}/respond`,
+      `https://buildwise-backend-7oy2.onrender.com/api/inquiries/${inquiryId}/respond`,
       {
         method: 'PATCH',
         headers: {
@@ -319,7 +320,7 @@ const fetchMarketplaceMaterials = async () => {
   try {
     setBuyerMaterialsLoading(true)
     setBuyerMaterialsError('')
-    const response = await fetch('http://localhost:5000/api/materials')
+    const response = await fetch('https://buildwise-backend-7oy2.onrender.com/api/materials')
     const data = await response.json()
     if (!response.ok) throw new Error(data.message || 'Failed to load materials')
     setBuyerMaterials(data.materials || [])
@@ -336,7 +337,7 @@ const fetchAllSuppliers = async () => {
     setSuppliersError('')
 
     const response = await fetch(
-      'http://localhost:5000/api/materials/suppliers'
+      'https://buildwise-backend-7oy2.onrender.com/api/materials/suppliers'
     )
 
     const data = await response.json()
@@ -378,7 +379,7 @@ const fetchBuyerInquiries = async () => {
   try {
     setInquiryError('')
     const token = localStorage.getItem('buildwiseToken')
-    const response = await fetch('http://localhost:5000/api/inquiries/my-inquiries', {
+    const response = await fetch('https://buildwise-backend-7oy2.onrender.com/api/inquiries/my-inquiries', {
       headers: { Authorization: `Bearer ${token}` }
     })
     const data = await response.json()
@@ -399,7 +400,7 @@ const handleCreateInquiry = async (e) => {
     setInquiryLoading(true)
     setInquiryError('')
     const token = localStorage.getItem('buildwiseToken')
-    const response = await fetch('http://localhost:5000/api/inquiries', {
+    const response = await fetch('https://buildwise-backend-7oy2.onrender.com/api/inquiries', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -431,7 +432,7 @@ const handleAddMaterial = async (e) => {
     const token = localStorage.getItem('buildwiseToken')
 
     const response = await fetch(
-      'http://localhost:5000/api/materials',
+      'https://buildwise-backend-7oy2.onrender.com/api/materials',
       {
         method: 'POST',
         headers: {
@@ -473,7 +474,7 @@ const handleEditMaterial = async (e) => {
     const token = localStorage.getItem('buildwiseToken')
 
     const response = await fetch(
-      `http://localhost:5000/api/materials/${editingMaterialId}`,
+      `https://buildwise-backend-7oy2.onrender.com/api/materials/${editingMaterialId}`,
       {
         method: 'PUT',
         headers: {
@@ -522,7 +523,7 @@ const handleDeleteMaterial = async (id) => {
     const token = localStorage.getItem('buildwiseToken')
 
     const response = await fetch(
-      `http://localhost:5000/api/materials/${id}`,
+      `https://buildwise-backend-7oy2.onrender.com/api/materials/${id}`,
       {
         method: 'DELETE',
         headers: {
@@ -565,7 +566,7 @@ const handleUpdateStock = async (id, currentStock) => {
     const token = localStorage.getItem('buildwiseToken')
 
     const response = await fetch(
-      `http://localhost:5000/api/materials/${id}/stock`,
+      `https://buildwise-backend-7oy2.onrender.com/api/materials/${id}/stock`,
       {
         method: 'PATCH',
         headers: {
@@ -650,7 +651,7 @@ const handleUpdateStock = async (id, currentStock) => {
             }
 
       const response = await fetch(
-        `http://localhost:5000/api/auth/${endpoint}`,
+        `${API_BASE_URL}/api/auth/${endpoint}`,
         {
           method: 'POST',
           headers: {
@@ -950,7 +951,7 @@ useEffect(() => {
   const fetchSupplierReviews = async (supplierId) => {
     try {
       const response = await fetch(
-        `http://localhost:5000/api/reviews/${supplierId}`
+        `https://buildwise-backend-7oy2.onrender.com/api/reviews/${supplierId}`
       )
 
       const data = await response.json()
@@ -985,7 +986,7 @@ const handleViewReviews = async (supplier) => {
 
       const token = localStorage.getItem('buildwiseToken')
 
-      const response = await fetch('http://localhost:5000/api/reviews', {
+      const response = await fetch('https://buildwise-backend-7oy2.onrender.com/api/reviews', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -1766,7 +1767,7 @@ if (item.name === 'Business Profile') {
 
     {viewSupplierProfile.businessLogo && (
       <img
-        src={`http://localhost:5000/uploads/${viewSupplierProfile.businessLogo}`}
+        src={`https://buildwise-backend-7oy2.onrender.com/uploads/${viewSupplierProfile.businessLogo}`}
         alt="Business Logo"
         style={{
           width: '110px',
@@ -1869,7 +1870,7 @@ if (item.name === 'Business Profile') {
           <div className="supplier-avatar">
             {supplier.businessLogo ? (
               <img
-                src={`http://localhost:5000/uploads/${supplier.businessLogo}`}
+                src={`https://buildwise-backend-7oy2.onrender.com/uploads/${supplier.businessLogo}`}
                 alt="Business Logo"
               />
             ) : (
@@ -1945,7 +1946,7 @@ if (item.name === 'Business Profile') {
           <div className="supplier-avatar">
             {supplier.businessLogo ? (
               <img
-                src={`http://localhost:5000/uploads/${supplier.businessLogo}`}
+                src={`https://buildwise-backend-7oy2.onrender.com/uploads/${supplier.businessLogo}`}
                 alt={`${supplier.businessName || supplier.name} logo`}
               />
             ) : (

@@ -14,8 +14,13 @@ dotenv.config()
 const app = express()
 
 app.use(cors({
-  origin: 'http://localhost:5173'
-}))
+    origin: [
+        'http://localhost:5173',
+        'http://localhost:5174',
+        'https://construction-material-portal-three.vercel.app'
+    ],
+    credentials: true
+}));
 
 app.use(express.json())
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')))
